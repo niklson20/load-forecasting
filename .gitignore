@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Lokalna podešavanja, ako se ikad pojave
+.env
+
+# Lična dokumentacija
+docs/
+
+# Podaci sa predmeta (ne dele se javno)
+Training/
+
+# Fajlovi koje aplikacija pravi u radnom folderu
+data/
+models/
+exports/
+simulacija/
+
+# Editor i operativni sistem
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

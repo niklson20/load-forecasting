@@ -1,0 +1,38 @@
+Projektni zadatak iz predmeta Inteligentni softverski infrastrukturni sistemi (2026)
+
+Potrebno je kreirati aplikaciju za **kratkoročnu prognozu potrošnje električne energije** na osnovu priloženih podataka. Aplikacija mora koristiti **neuronsku mrežu** za prognozu, dok su ostale tehnike (optimizacione metode, drugi algoritmi mašinskog učenja, kombinacije modela) opcione. Prognoza se vrši u **satnoj rezoluciji**, za vremenski period od **jednog do sedam dana** (najviše 168 sati).
+
+Aplikacija treba da bude izgrađena u **višeslojnoj arhitekturi**, pri čemu se postupci treninga, prognoze, selekcije i pripreme podataka, kao i cjelokupna poslovna logika, izvršavaju na **servisnom sloju**. Posebni slojevi su baza podataka, pristup bazi podataka i korisnički interfejs.
+
+# Aplikacija treba da sadrži sljedeće funkcionalnosti
+
+| **Funkcionalnost**                                         | **Opis funkcionalnosti**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Uvoz podataka**                                          | Treba da postoji mogućnost izbora CSV-a (podaci o potrošnji, meteorološki podaci). Nakon izbora datoteka, podaci se obrađuju i u bazu podataka se upisuju **na satnom nivou** za svaki pojedinačan nezavisan i zavisan podatak. Nakon uvoza, podaci za potrebe treninga i prognoze čitaju se isključivo iz baze podataka.                                                                                                                                                                                                                         |
+| **Interaktivni korisnički interfejs za treniranje modela** | Korisniku treba omogućiti da prije pokretanja treninga preko korisničkog interfejsa bira hiperparametre modela (npr. broj skrivenih slojeva, broj neurona po sloju, broj epoha, veličinu batch-a, stopu učenja, aktivacionu funkciju).                                                                                                                                                                                                                                                                                                            |
+| **Trening modela**                                         | Trening se pokreće tako što se izabere datumski opseg podataka i opcija „Trening". Nakon izvršenog treninga, trenirani model se sačuva u fajl, a na korisničkom interfejsu se pojavljuje poruka „Trening uspješno izvršen".                                                                                                                                                                                                                                                                                                                       |
+| **Prognoza potrošnje**                                     | Prognoza se obavlja tako što se izabere početni datum i broj dana za koji se vrši prognoza. Broj dana ne može biti veći od sedam. Izborom opcije „Pokreni prognozu" pokreće se prognoza potrošnje za sve sate koji se uklapaju u izabrani datum i broj dana. Nakon izvršene prognoze, prognozirani podaci se upisuju u bazu podataka i eksportuju u CSV datoteku sa kolonama: **Datum i vrijeme** i **Prognozirano opterećenje**. Za jedan datum može se izvršiti više postupaka prognoze – posljednja izvršena prognoza se uzima kao relevantna. |
+| **Prikaz prognoziranih podataka**                          | Postoji opcija za prikaz prognoziranih vrijednosti za izabrani datumski opseg (tabelarno i grafički). Prikazani podaci mogu da se eksportuju u CSV datoteku.                                                                                                                                                                                                                                                                                                                                                                                      |
+
+Pored osnovnih funkcionalnosti, student po želji može implementirati i dodatne funkcionalnosti (uporedni prikaz prognoziranih i ostvarenih vrijednosti, izračunavanje greške na validacionom skupu, statistički prikaz podataka i sl.). Ove funkcionalnosti se ne ocjenjuju posebno, ali mogu pomoći studentu u procesu istraživanja i treninga modela.
+
+# Napomene
+
+- **Kvalitet podataka je presudan faktor** o kome zavisi uspješnost modela. Dobijeni podaci su realni mjerni podaci i **nisu očišćeni**: mogu sadržati nedostajuće vrijednosti, nedostajuće periode, duplikate, nerealne ili pogrešne vrijednosti, kolone bez podataka, nepravilne vremenske oznake i sl. Neophodno je sve to analizirati, a podatke očistiti i pripremiti prije primjene izabrane metode predviđanja. Pronađeni problemi i način njihove obrade su **dio zadatka** i treba ih opisati u kratkom izvještaju koji se predaje uz projekat.
+- Pored postojećih varijabli, student može kreirati dodatne varijable (npr. potrošnja u istom satu prethodnog dana/sedmice, prosječna potrošnja i temperatura za prethodni dan, kalendarski podaci – sat, dan u sedmici, mjesec, tip dana, praznik itd.). Pri tome treba voditi računa da se za prognozu mogu koristiti samo podaci koji su zaista **dostupni u trenutku prognoze**.
+- Student može dio trening skupa koristiti za trening, a dio kao validacione/test podatke, po želji, za potrebe istraživanja i izbora modela.
+- Pored algoritama koji su obrađeni na vježbama, student može koristiti i koncepte optimizacije i mašinskog učenja koji nisu obrađeni na predmetu.
+- **Prije termina odbrane** potrebno je izvršiti treniranje modela i trenirani model sačuvati u fajlu. **Trening modela se NE obavlja na odbrani.**
+
+# Odbrana projekta
+
+Na odbrani student dobija folder Test/ sa sljedećim datotekama:
+
+- weather_test.csv – meteorološki podaci za **narednih 7 dana** (168 sati) nakon posljednjeg dana u trening skupu, u istom obliku kao trening meteorološki podaci;
+- forecast_template.csv – obrazac za predaju prognoze (168 redova, kolone DateTime,Load).
+
+Aplikacija učitava nove nezavisne podatke iz CSV datoteke i upisuje ih u bazu podataka. Na osnovu kreiranog i treniranog modela potrebno je napraviti prognozu potrošnje za tih 7 dana, popuniti kolonu Load u obrascu i predati CSV datoteku pod nazivom **Prezime_Ime_BrojIndeksa.csv**. Format obrasca se ne smije mijenjati: kolone DateTime,Load, decimalna tačka, 168 redova.
+
+Rezultati se porede sa ostvarenom potrošnjom za dati period i izračunava se greška **MAPE** (srednja apsolutna procentualna greška):
+
+_MAPE = (100 % / N) · Σ |stvarnoᵢ − prognozaᵢ| / stvarnoᵢ_
