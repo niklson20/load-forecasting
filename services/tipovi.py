@@ -62,7 +62,7 @@ class OpisVerzije:
     """Jedna sačuvana verzija modela za izbor u interfejsu (odluka 18)."""
 
     naziv: str                      # 'model_v3'
-    opis: str                       # npr. 'v3 — 2018–30. 8. 2021'
+    opis: str                       # npr. 'v3 — 2018 — 30.8.2021' (format: odluka 39)
     info: dict
 
 
