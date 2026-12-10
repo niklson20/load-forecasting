@@ -74,9 +74,23 @@ IZUZETI_PERIODI = [("2020-03-15", "2020-05-31")]
 
 PODRAZUMEVANA_ZEMLJA = "US"
 
-# Nazivi praznika iz biblioteke `holidays` (odluka 14)
-PRAZNICI_US = ()                    # faza 3
-POLUPRAZNICI_US = ()                # faza 3
+# Nazivi praznika iz biblioteke `holidays` (odluka 14), provereni u verziji 0.110 (jezik en_US).
+# Pomereni (observed) dani su navedeni posebno, jer ih biblioteka vodi pod svojim nazivom.
+# Columbus Day, Veterans Day i Juneteenth namerno nisu ni u jednom spisku (običan dan).
+PRAZNICI_US = (
+    "New Year's Day", "New Year's Day (observed)",
+    "Memorial Day",
+    "Independence Day", "Independence Day (observed)",
+    "Labor Day",
+    "Thanksgiving Day",
+    "Christmas Day", "Christmas Day (observed)",
+)
+# Presidents' Day je u biblioteci „Washington's Birthday“. Dan posle Thanksgivinga
+# biblioteka nema; računa ga services/kalendar.py.
+POLUPRAZNICI_US = (
+    "Martin Luther King Jr. Day",
+    "Washington's Birthday",
+)
 
 SEED = 42
 SEEDOVI_EKSPERIMENATA = (42, 43, 44)
