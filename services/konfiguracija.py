@@ -24,24 +24,24 @@ MAKS_DANA_PROGNOZE = 7
 # --- meteo podaci (odluke 3, 10 i 16) ------------------------------------------
 
 # Fizičke granice: par (min, max), krajevi uključeni; None u paru = bez granice sa te strane.
-# Vrednost None umesto para znači da granica još nije određena.
+# Vrednosti iz tabele u odluci 10 (potvrđeno posle faze 1, 10. 12. 2026).
 FIZICKE_GRANICE = {
-    "temp": (-40, 45),
-    "feelslike": (-40, 45),
-    "dew": None,                    # faza 1
-    "humidity": (0, 100),
-    "precip": None,                 # faza 1
-    "snow": None,                   # faza 1
-    "snowdepth": None,              # faza 1
-    "windgust": None,               # faza 1
-    "windspeed": None,              # faza 1
-    "winddir": None,                # faza 1
-    "sealevelpressure": None,       # faza 1
-    "cloudcover": None,             # faza 1
-    "visibility": None,             # faza 1
-    "solarradiation": None,         # faza 1
-    "solarenergy": None,            # faza 1
-    "uvindex": None,                # faza 1
+    "temp": (-40, 45),              # °C
+    "feelslike": (-40, 45),         # °C
+    "dew": (-40, 45),               # °C
+    "humidity": (1, 100),           # %; 0 % se u prirodi ne javlja (odluka 10)
+    "precip": (0, 305),             # mm za sat
+    "snow": (0, 30),                # cm za sat
+    "snowdepth": (0, 500),          # cm
+    "windgust": (0, 410),           # km/h
+    "windspeed": (0, 250),          # km/h
+    "winddir": (0, 360),            # °
+    "sealevelpressure": (870, 1085),  # hPa
+    "cloudcover": (0, 100),         # %
+    "visibility": (0, 300),         # km
+    "solarradiation": (0, 1400),    # W/m²
+    "solarenergy": (0, 5),          # MJ/m² za sat
+    "uvindex": (0, 15),             # indeks
 }
 
 # 16 brojnih kolona redom iz šeme + conditions (odluka 10)
