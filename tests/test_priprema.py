@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 
 from data_access import repozitorijum
 from services import priprema, uvoz
-from services.konfiguracija import KONFIGURACIJA_MODELA
+from services.konfiguracija import DOZVOLJENI_DODATNI_ULAZI, KONFIGURACIJA_MODELA
 from services.putanje import otvori
 from services.tipovi import NevazeciZahtev
 
@@ -64,6 +64,12 @@ def _konf(**izmene) -> dict:
     return k
 
 
+# Konfiguracija bez dodatnih ulaza (kao model_v1–model_v3); dodatne ulaze proverava
+# tests/test_dodatni_ulazi.py (faza 10, odluka 49)
+OSNOVNA = {k: v for k, v in KONFIGURACIJA_MODELA.items() if k != "dodatni_ulazi"}
+DODATNI = list(DOZVOLJENI_DODATNI_ULAZI)
+
+
 @pytest.fixture
 def baza(prazna_baza):
     """Baza sa potpunim podacima od 1. 3. do 30. 4. 2021."""
@@ -79,7 +85,10 @@ def test_lista_ulaza_podrazumevana():
         "sat_sin", "sat_cos", "dan_sin", "dan_cos", "mesec_sin", "mesec_cos",
         "vikend", "praznik", "polupraznik", "potrosnja_pre_7d",
         "temp", "feelslike", "dew", "humidity", "uvindex",      # uvindex: odluka 41
+        "temp_sr_24h", "temp_sr_72h", "temp_dan_pre_7d", "razlika_temp_7d",   # odluke 44 i 49
+        "potrosnja_pre_14d", "prosek_4_sedmice",
     ]
+    assert priprema.lista_ulaza(OSNOVNA) == priprema.lista_ulaza(KONFIGURACIJA_MODELA)[:15]
 
 
 def test_lista_ulaza_bez_polupraznika_i_sa_dodatnim_meteo():
@@ -87,7 +96,7 @@ def test_lista_ulaza_bez_polupraznika_i_sa_dodatnim_meteo():
     assert priprema.lista_ulaza(k) == [
         "sat_sin", "sat_cos", "dan_sin", "dan_cos", "mesec_sin", "mesec_cos",
         "vikend", "praznik", "potrosnja_pre_7d", "temp", "cloudcover", "uvindex",
-    ]
+    ] + DODATNI
 
 
 @pytest.mark.parametrize("kolona", ["windgust", "solarradiation", "winddir", "conditions", "xyz"])
@@ -170,9 +179,11 @@ def test_nema_curenja_iz_buducnosti(prazna_baza, tmp_path):
     # za sve sate do T + 168 h ulazi su isti, iako se cilj od T nadalje promenio
     pd.testing.assert_frame_equal(X1[do_granice], X2[do_granice])
     assert (y1[X1.index >= T] != y2[X2.index >= T]).all()
-    # posle toga se menja samo pomak, a ostale kolone nikad
+    # posle toga se menjaju samo ulazi iz potrošnje (pomaci 168–672 h, odluka 49), a ostale
+    # kolone nikad
     assert (X1.loc[~do_granice, "potrosnja_pre_7d"] != X2.loc[~do_granice, "potrosnja_pre_7d"]).all()
-    ostale = [k for k in X1.columns if k != "potrosnja_pre_7d"]
+    iz_potrosnje = ["potrosnja_pre_7d", "potrosnja_pre_14d", "prosek_4_sedmice"]
+    ostale = [k for k in X1.columns if k not in iz_potrosnje]
     pd.testing.assert_frame_equal(X1[ostale], X2[ostale])
 
 
@@ -227,10 +238,12 @@ def test_meteo_sat_bez_reda_se_preskace(prazna_baza):
 
 
 def test_promena_konfiguracije_menja_kolone_bez_izmene_koda(baza, monkeypatch):
-    k = _konf(polupraznik=False, meteo_ulazi=["temp", "feelslike", "dew", "humidity", "cloudcover"])
+    k = _konf(polupraznik=False, meteo_ulazi=["temp", "feelslike", "dew", "humidity", "cloudcover"],
+              dodatni_ulazi=["prosek_4_sedmice"])
     X, _ = priprema.skup_za_trening(baza, date(2021, 3, 8), date(2021, 3, 31), k, "US")
     assert list(X.columns) == priprema.lista_ulaza(k)
-    assert "polupraznik" not in X.columns and X.columns[-1] == "cloudcover"
+    assert "polupraznik" not in X.columns and list(X.columns[-2:]) == ["cloudcover",
+                                                                       "prosek_4_sedmice"]
     assert (X["cloudcover"] == 50.0).all()
 
     # i kada se promeni sama konstanta (kao u eksperimentima, odluka 19)
@@ -238,7 +251,7 @@ def test_promena_konfiguracije_menja_kolone_bez_izmene_koda(baza, monkeypatch):
     monkeypatch.setitem(konfiguracija.KONFIGURACIJA_MODELA, "meteo_ulazi", ["temp", "visibility"])
     X2, _ = priprema.skup_za_trening(baza, date(2021, 3, 8), date(2021, 3, 31),
                                      konfiguracija.KONFIGURACIJA_MODELA, "US")
-    assert list(X2.columns)[-3:] == ["potrosnja_pre_7d", "temp", "visibility"]
+    assert list(X2.columns)[-9:] == ["potrosnja_pre_7d", "temp", "visibility"] + DODATNI
     assert len(X2) == 0                          # visibility nije upisan u ovu bazu, pa nijedan sat
 
 
@@ -286,8 +299,8 @@ def _ulazni_podaci(n=48, kolone=("temp", "feelslike", "dew", "humidity", "cloudc
 
 def test_napravi_ulaze_redosled_i_vrednosti():
     vremena, pomak, meteo = _ulazni_podaci()
-    X = priprema.napravi_ulaze(vremena, pomak, meteo, KONFIGURACIJA_MODELA, "US")
-    assert list(X.columns) == priprema.lista_ulaza(KONFIGURACIJA_MODELA)
+    X = priprema.napravi_ulaze(vremena, pomak, meteo, OSNOVNA, "US")
+    assert list(X.columns) == priprema.lista_ulaza(OSNOVNA)
     assert X.index.equals(vremena) and X.index.name == "vreme"
     np.testing.assert_array_equal(X["potrosnja_pre_7d"], pomak.to_numpy())
     np.testing.assert_array_equal(X["humidity"], meteo["humidity"].to_numpy())
@@ -297,19 +310,22 @@ def test_napravi_ulaze_redosled_i_vrednosti():
 def test_napravi_ulaze_odbija_pogresan_indeks_i_prazne_vrednosti():
     vremena, pomak, meteo = _ulazni_podaci()
     with pytest.raises(ValueError):
-        priprema.napravi_ulaze(vremena, pomak.iloc[1:], meteo, KONFIGURACIJA_MODELA, "US")
+        priprema.napravi_ulaze(vremena, pomak.iloc[1:], meteo, OSNOVNA, "US")
     with pytest.raises(ValueError):
-        priprema.napravi_ulaze(vremena, pomak, meteo.iloc[::-1], KONFIGURACIJA_MODELA, "US")
+        priprema.napravi_ulaze(vremena, pomak, meteo.iloc[::-1], OSNOVNA, "US")
     with pytest.raises(ValueError):
-        priprema.napravi_ulaze(vremena, pomak, meteo.drop(columns="dew"), KONFIGURACIJA_MODELA, "US")
+        priprema.napravi_ulaze(vremena, pomak, meteo.drop(columns="dew"), OSNOVNA, "US")
     p2 = pomak.copy()
     p2.iloc[3] = np.nan
     with pytest.raises(ValueError):
-        priprema.napravi_ulaze(vremena, p2, meteo, KONFIGURACIJA_MODELA, "US")
+        priprema.napravi_ulaze(vremena, p2, meteo, OSNOVNA, "US")
     m2 = meteo.copy()
     m2.iloc[5, 0] = np.nan
     with pytest.raises(ValueError):
-        priprema.napravi_ulaze(vremena, pomak, m2, KONFIGURACIJA_MODELA, "US")
+        priprema.napravi_ulaze(vremena, pomak, m2, OSNOVNA, "US")
+    # konfiguracija sa dodatnim ulazima bez istorije (odluka 49)
+    with pytest.raises(ValueError, match="istorija"):
+        priprema.napravi_ulaze(vremena, pomak, meteo, KONFIGURACIJA_MODELA, "US")
 
 
 def test_skup_za_trening_koristi_napravi_ulaze(baza):
@@ -318,8 +334,14 @@ def test_skup_za_trening_koristi_napravi_ulaze(baza):
                                     KONFIGURACIJA_MODELA, "US")
     meteo = repozitorijum.citaj_meteo(baza, X.index[0], X.index[-1]).set_index("vreme")
     meteo.index.name = None
+    # istorija dodatnih ulaza (odluka 49): potrošnja i temp iz baze (veštački temp nema rupa)
+    sati = pd.date_range(X.index[0] - 4 * NEDELJA, X.index[-1], freq="h")
+    istorija = pd.DataFrame({
+        "potrosnja": repozitorijum.citaj_potrosnju(baza).set_index("vreme")["opterecenje"],
+        "temp": repozitorijum.citaj_meteo(baza, kolone=["temp"]).set_index("vreme")["temp"],
+    }).reindex(sati)
     X2 = priprema.napravi_ulaze(X.index, X["potrosnja_pre_7d"].copy(), meteo.reindex(X.index),
-                                KONFIGURACIJA_MODELA, "US")
+                                KONFIGURACIJA_MODELA, "US", istorija)
     pd.testing.assert_frame_equal(X, X2)
 
 
@@ -348,7 +370,9 @@ def test_skaler_ulaza_je_standard_scaler(skup):
     Xs = s.transformisi_X(X)
     assert isinstance(Xs, np.ndarray) and Xs.shape == X.shape
     np.testing.assert_allclose(Xs.mean(axis=0), 0, atol=1e-9)
-    nekonstantne = X.std(ddof=0).to_numpy() > 0
+    # veštački temp ima isti dnevni hod svakog dana, pa su proseci temp (odluka 49) konstantni do
+    # greške zaokruživanja; StandardScaler ih (kao i konstantne kolone) ne deli
+    nekonstantne = X.std(ddof=0).to_numpy() > 1e-9
     np.testing.assert_allclose(Xs.std(axis=0)[nekonstantne], 1, rtol=1e-9)
     # y se ne skalira StandardScaler-om: ostaje pozitivan
     assert (s.transformisi_y(y) > 0).all()

@@ -249,6 +249,12 @@ def treniraj(
         "verzije_biblioteka": _verzije_biblioteka(),
     }
 
+    # dodatni ulazi se beleže samo kada ih konfiguracija ima, pa verzija bez njih ima isti
+    # info.json kao pre odluke 49 (ugovor, odeljak 9); prognoza ih čita odavde (odluka 19)
+    dodatni = priprema._dodatni(konfiguracija)
+    if dodatni:
+        info["konfiguracija_modela"]["dodatni_ulazi"] = dodatni
+
     verzija = sacuvaj_novu_verziju(radni_folder, model, skaler, info) if sacuvaj else None
 
     return RezultatTreninga(

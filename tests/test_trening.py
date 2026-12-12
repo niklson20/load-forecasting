@@ -127,7 +127,8 @@ def test_info_po_ugovoru_bez_validacije(baza, radni_folder):
     assert info["validacija_od"] is None and info["validacija_do"] is None
     assert info["hiperparametri"] == dataclasses.asdict(HP)
     assert info["konfiguracija_modela"] == {"meteo_ulazi": KONFIGURACIJA_MODELA["meteo_ulazi"],
-                                            "polupraznik": KONFIGURACIJA_MODELA["polupraznik"]}
+                                            "polupraznik": KONFIGURACIJA_MODELA["polupraznik"],
+                                            "dodatni_ulazi": KONFIGURACIJA_MODELA["dodatni_ulazi"]}
     assert info["ulazi"] == priprema.lista_ulaza(KONFIGURACIJA_MODELA)
     assert info["zemlja_praznika"] == "US"
     assert info["seed"] == SEED

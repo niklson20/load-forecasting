@@ -369,9 +369,10 @@ def test_pocetak_pre_meteo_perioda(baza, radni):
     _sql(baza, "DELETE FROM meteo WHERE vreme < ?", "2021-07-20")
     with pytest.raises(PrognozaOdbijena, match="postoje tek od 20. 7. 2021. 00:00"):
         prognoza.pokreni_prognozu(baza, radni, date(2021, 7, 15), 1, "model_v1")
-    # do 6 sati pre početka perioda se popunjava
+    # do 6 sati pre početka perioda se popunjava; model_v2 nema dodatne ulaze, kojima bi trebali
+    # i meteo podaci 7 dana pre prognoze (odluka 51, tests/test_dodatni_ulazi.py)
     X, poruke = prognoza._ulazi_prognoze(baza, _sati("2021-07-19 18:00", "2021-07-20 23:00"),
-                                         _info(radni))
+                                         _info(radni, "model_v2"))
     assert not X.isna().any().any()
     assert poruke[-1].startswith("Za 6 sati prije 20. 7. 2021. 00:00")
 
@@ -398,8 +399,9 @@ def test_neocisceni_meteo_fajl_preko_uvoza(radni, generator_csv):
     try:
         _upisi_potrosnju(conn, PODACI_OD, POTROSNJA_DO)
         rupa = _sati("2021-09-02 05:00", "2021-09-03 10:00")      # 30 sati
+        # od 23. 8: model_v1 ima dodatne ulaze, kojima treba i temp 7 dana pre prognoze (odluka 51)
         fajl = generator_csv.meteo(
-            "2021-08-25", "2021-09-06", ime="weather_test.csv",
+            "2021-08-23", "2021-09-06", ime="weather_test.csv",
             izostavi=[str(t) for t in rupa[:-1]],
             izmene={(str(rupa[-1]), "temp"): -99.9, ("2021-09-04 15:00", "temp"): -99.9},
         )

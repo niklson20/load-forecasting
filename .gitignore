@@ -21,6 +21,9 @@ models/
 exports/
 simulacija/
 
+# Lično testno okruženje (istraživanje poboljšanja modela)
+Nikola/
+
 # Editor i operativni sistem
 .vscode/
 .idea/

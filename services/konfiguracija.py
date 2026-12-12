@@ -95,22 +95,32 @@ POLUPRAZNICI_US = (
 SEED = 42
 SEEDOVI_EKSPERIMENATA = (42, 43, 44)
 
+# Ulazi iz prethodnih sati i dana (odluke 44 i 49); definicije su u ugovoru, odeljak 8,
+# a računa ih samo services/priprema.py (napravi_ulaze, odluka 35).
+DOZVOLJENI_DODATNI_ULAZI = (
+    "temp_sr_24h", "temp_sr_72h", "temp_dan_pre_7d", "razlika_temp_7d",
+    "potrosnja_pre_14d", "prosek_4_sedmice",
+)
+
 # Jedino mesto podrazumevane funkcije gubitka (odluke 19 i 27).
 # Pobednički izbor eksperimenata faze 7 (odluka 41): + uvindex, gubitak mape.
+# Novi model (odluke 44 i 49): + dodatni ulazi; ključ nije obavezan (bez njega lista ulaza je
+# ista kao za model_v1–model_v3).
 KONFIGURACIJA_MODELA = {
     "meteo_ulazi": ["temp", "feelslike", "dew", "humidity", "uvindex"],
     "polupraznik": True,
+    "dodatni_ulazi": list(DOZVOLJENI_DODATNI_ULAZI),
     "funkcija_gubitka": "mape",
 }
 
 AKTIVACIJE = ("relu", "tanh", "sigmoid", "elu")
 FUNKCIJE_GUBITKA = ("mae", "mape")
 
-# Konačne vrednosti iz eksperimenata faze 7 (odluka 41); epohe = medijana najboljih epoha
-# pobedničke kombinacije (odluka 4). Zajednički objekat: ko želi da ga menja, pravi kopiju
-# (dataclasses.replace).
+# Novi model (odluka 44): mreža [256, 128], 18 epoha = medijana najboljih epoha 15, 18 i 29
+# (odluka 4). Ranije (odluka 41): [128, 64], 24 epohe. Zajednički objekat: ko želi da ga menja,
+# pravi kopiju (dataclasses.replace).
 PODRAZUMEVANI_HIPERPARAMETRI = Hiperparametri(
-    [128, 64], 24, 256, 0.001, "relu", KONFIGURACIJA_MODELA["funkcija_gubitka"]
+    [256, 128], 18, 256, 0.001, "relu", KONFIGURACIJA_MODELA["funkcija_gubitka"]
 )
 
 # --- radni folder (odluka 17) --------------------------------------------------
