@@ -53,6 +53,7 @@ def _upisi(conn, od, do):
     repozitorijum.upisi_meteo(conn, pd.DataFrame({
         "vreme": sati, "temp": temp, "feelslike": temp - 2, "dew": temp - 6,
         "humidity": 60 + 10 * np.cos(2 * np.pi * sati.hour / 24), "cloudcover": 40.0,
+        "uvindex": np.clip(6 - np.abs(sati.hour - 13), 0, None),   # ulaz po odluci 41
     }))
 
 

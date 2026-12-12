@@ -51,6 +51,7 @@ def _upisi(conn, od, do, *, bez_reda=(), null_sati=(), meteo_null=None, potrosnj
         "dew": [4 + 0.05 * t.hour for t in sati],
         "humidity": [60 + t.hour for t in sati],
         "cloudcover": [50.0] * len(sati),
+        "uvindex": [max(0, 6 - abs(t.hour - 13)) for t in sati],   # ulaz po odluci 41
     })
     for kolona, lista in (meteo_null or {}).items():
         m.loc[m["vreme"].isin(pd.to_datetime(list(lista))), kolona] = np.nan
@@ -77,7 +78,7 @@ def test_lista_ulaza_podrazumevana():
     assert priprema.lista_ulaza(KONFIGURACIJA_MODELA) == [
         "sat_sin", "sat_cos", "dan_sin", "dan_cos", "mesec_sin", "mesec_cos",
         "vikend", "praznik", "polupraznik", "potrosnja_pre_7d",
-        "temp", "feelslike", "dew", "humidity",
+        "temp", "feelslike", "dew", "humidity", "uvindex",      # uvindex: odluka 41
     ]
 
 
@@ -234,11 +235,11 @@ def test_promena_konfiguracije_menja_kolone_bez_izmene_koda(baza, monkeypatch):
 
     # i kada se promeni sama konstanta (kao u eksperimentima, odluka 19)
     from services import konfiguracija
-    monkeypatch.setitem(konfiguracija.KONFIGURACIJA_MODELA, "meteo_ulazi", ["temp", "uvindex"])
+    monkeypatch.setitem(konfiguracija.KONFIGURACIJA_MODELA, "meteo_ulazi", ["temp", "visibility"])
     X2, _ = priprema.skup_za_trening(baza, date(2021, 3, 8), date(2021, 3, 31),
                                      konfiguracija.KONFIGURACIJA_MODELA, "US")
-    assert list(X2.columns)[-3:] == ["potrosnja_pre_7d", "temp", "uvindex"]
-    assert len(X2) == 0                          # uvindex nije upisan u ovu bazu, pa nijedan sat
+    assert list(X2.columns)[-3:] == ["potrosnja_pre_7d", "temp", "visibility"]
+    assert len(X2) == 0                          # visibility nije upisan u ovu bazu, pa nijedan sat
 
 
 def test_praznici_u_skupu(prazna_baza):
@@ -274,7 +275,8 @@ def test_jedan_dan(baza):
 # --- napravi_ulaze -----------------------------------------------------------------
 
 
-def _ulazni_podaci(n=48, kolone=("temp", "feelslike", "dew", "humidity", "cloudcover")):
+def _ulazni_podaci(n=48, kolone=("temp", "feelslike", "dew", "humidity", "cloudcover",
+                                 "uvindex")):
     vremena = pd.date_range("2021-08-31", periods=n, freq="h")
     pomak = pd.Series(np.linspace(2000, 2500, n), index=vremena)
     meteo = pd.DataFrame({k: np.arange(n, dtype=float) + i for i, k in enumerate(kolone)},

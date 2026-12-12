@@ -85,8 +85,8 @@ def test_broj_polja_za_neurone_prati_broj_slojeva(radni_folder):
     at.number_input(key="broj_slojeva").set_value(4).run()
     polja = _neuroni(at)
     assert len(polja) == 4
-    # sužavajuće podrazumevane vrednosti (odluka 7): 64 → 32 → 16 → 8
-    assert [n.value for n in polja] == [64, 32, 16, 8]
+    # sužavajuće podrazumevane vrednosti (odluka 7), npr. 128 → 64 → 32 → 16
+    assert [n.value for n in polja] == [podrazumevano[0] // 2 ** i for i in range(4)]
     assert [n.label for n in polja] == [f"Neurona u sloju {i}" for i in range(1, 5)]
 
     at.number_input(key="broj_slojeva").set_value(1).run()

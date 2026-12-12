@@ -95,20 +95,22 @@ POLUPRAZNICI_US = (
 SEED = 42
 SEEDOVI_EKSPERIMENATA = (42, 43, 44)
 
-# Jedino mesto podrazumevane funkcije gubitka (odluke 19 i 27)
+# Jedino mesto podrazumevane funkcije gubitka (odluke 19 i 27).
+# Pobednički izbor eksperimenata faze 7 (odluka 41): + uvindex, gubitak mape.
 KONFIGURACIJA_MODELA = {
-    "meteo_ulazi": ["temp", "feelslike", "dew", "humidity"],
+    "meteo_ulazi": ["temp", "feelslike", "dew", "humidity", "uvindex"],
     "polupraznik": True,
-    "funkcija_gubitka": "mae",
+    "funkcija_gubitka": "mape",
 }
 
 AKTIVACIJE = ("relu", "tanh", "sigmoid", "elu")
 FUNKCIJE_GUBITKA = ("mae", "mape")
 
-# Privremene početne vrednosti; konačne bira faza 7 (odluke 7 i 27).
-# Zajednički objekat: ko želi da ga menja, pravi kopiju (dataclasses.replace).
+# Konačne vrednosti iz eksperimenata faze 7 (odluka 41); epohe = medijana najboljih epoha
+# pobedničke kombinacije (odluka 4). Zajednički objekat: ko želi da ga menja, pravi kopiju
+# (dataclasses.replace).
 PODRAZUMEVANI_HIPERPARAMETRI = Hiperparametri(
-    [64, 32], 50, 64, 0.001, "relu", KONFIGURACIJA_MODELA["funkcija_gubitka"]
+    [128, 64], 24, 256, 0.001, "relu", KONFIGURACIJA_MODELA["funkcija_gubitka"]
 )
 
 # --- radni folder (odluka 17) --------------------------------------------------
