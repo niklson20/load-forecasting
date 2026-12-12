@@ -1,0 +1,332 @@
+[
+ {
+  "ime": "S10_K3b_stepen_sati_21",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K3b_stepen_sati_21"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S11_K3_stepen_sati_18",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K3_stepen_sati_18"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "M_128_64_b512",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    128,
+    64
+   ],
+   "batch": 512
+  }
+ },
+ {
+  "ime": "M_128_64_32_b256",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    128,
+    64,
+    32
+   ],
+   "batch": 256
+  }
+ },
+ {
+  "ime": "M_128_64_32_b512",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    128,
+    64,
+    32
+   ],
+   "batch": 512
+  }
+ },
+ {
+  "ime": "M_256_128_b256",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    256,
+    128
+   ],
+   "batch": 256
+  }
+ },
+ {
+  "ime": "M_256_128_b512",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    256,
+    128
+   ],
+   "batch": 512
+  }
+ },
+ {
+  "ime": "S01_K10a_dropout",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K10a_dropout"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S02_K1d_temp_dan_pre_7d",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S03_K1b_razlika_temp_7d",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S04_K1c_temp_feels_pre_7d",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K1c_temp_feels_pre_7d"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S05_K4c_pre_14d_i_prosek",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S06_K1_temp_pre_7d",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K1_temp_pre_7d"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S07_K5_dan_pre_7d",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K5_dan_pre_7d"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S08_K11_tezine",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K11_tezine"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S09_K2b_temp_max_min_dan",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K2b_temp_max_min_dan"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S10_K10b_l2_1e-4",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K10b_l2_1e-4"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S11_K3b_stepen_sati_21",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K3b_stepen_sati_21"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S12_K3_stepen_sati_18",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K3_stepen_sati_18"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S13_K10b_l2_1e-5",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K10b_l2_1e-5"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "S14_K7_relativni",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek",
+   "K7_relativni"
+  ],
+  "izmene": {}
+ },
+ {
+  "ime": "M_S05_128_64_b512",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    128,
+    64
+   ],
+   "batch": 512
+  }
+ },
+ {
+  "ime": "M_S05_128_64_32_b256",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    128,
+    64,
+    32
+   ],
+   "batch": 256
+  }
+ },
+ {
+  "ime": "M_S05_128_64_32_b512",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    128,
+    64,
+    32
+   ],
+   "batch": 512
+  }
+ },
+ {
+  "ime": "M_S05_256_128_b256",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    256,
+    128
+   ],
+   "batch": 256
+  }
+ },
+ {
+  "ime": "M_S05_256_128_b512",
+  "delovi": [
+   "K2_temp_sr_24h_72h",
+   "K1d_temp_dan_pre_7d",
+   "K1b_razlika_temp_7d",
+   "K4c_pre_14d_i_prosek"
+  ],
+  "izmene": {
+   "neuroni": [
+    256,
+    128
+   ],
+   "batch": 512
+  }
+ }
+]

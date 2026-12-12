@@ -20,6 +20,7 @@ data/
 models/
 exports/
 simulacija/
+istrazivanje/radni/
 
 # Lično testno okruženje (istraživanje poboljšanja modela)
 Nikola/
