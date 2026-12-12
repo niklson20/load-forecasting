@@ -405,10 +405,60 @@ def kartica_prognoza(radni_folder: Path) -> date | None:
             key="preuzmi_prognozu",
         )
 
-    # faza 8: odeljak odbrane (popunjavanje obrasca, odbrana.popuni_obrazac) ide ovde,
-    # ispod prognoze.
+    # faza 8: popunjavanje obrasca za odbranu (odluke 12, 17 i 27)
+    _odeljak_obrasca(radni_folder)
 
     return pocetak_baze
+
+
+# faza 8
+def _odeljak_obrasca(radni_folder: Path) -> None:
+    """Popunjava `forecast_template.csv` najnovijom prognozom (servis `odbrana`).
+
+    Naziv izlaza unosi korisnik (odluka 27); `Prezime_Ime_BrojIndeksa.csv` je samo uzorak.
+    Rezultat se pamti uz radni folder, pa se posle promene foldera ne prikazuje.
+    """
+    # faza 8: servis odbrane i kolone obrasca koristi samo ovaj odeljak
+    from services import odbrana
+    from services.konfiguracija import KOLONE_OBRASCA
+
+    st.divider()
+    st.subheader("Popunjavanje obrasca")
+    st.caption("Kolona Load obrasca popunjava se posljednjom prognozom za svaki sat. "
+               "Prije popunjavanja pokrenite prognozu za cijeli period obrasca.")
+    obrazac = st.file_uploader("Obrazac (forecast_template.csv)", type="csv",
+                               key="obrazac_odbrane")
+    naziv_izlaza = st.text_input(
+        "Naziv izlaznog fajla", key="naziv_izlaza", placeholder="Prezime_Ime_BrojIndeksa.csv",
+        help="Fajl se čuva u folderu exports/ radnog foldera; naziv mora da se završava "
+             "na .csv.")
+
+    if st.button("Popuni obrazac", key="dugme_obrazac"):
+        st.session_state.pop("rez_obrasca", None)
+        with _akcija(), _baza(radni_folder) as conn:
+            df, putanja = odbrana.popuni_obrazac(conn, radni_folder, obrazac, naziv_izlaza)
+            st.session_state["rez_obrasca"] = (str(radni_folder), df, putanja)
+
+    rez = st.session_state.get("rez_obrasca")
+    if not rez or rez[0] != str(radni_folder):
+        return
+    _, df, putanja = rez
+    st.success(f"Obrazac je popunjen: {len(df)} redova. Sačuvan je u fajl: {putanja}")
+    if df.attrs.get("sat_oznacen_krajem"):
+        st.info("Obrazac označava sat njegovim krajem (od 01:00 do 24:00), pa je u svaki red "
+                "upisana prognoza za sat koji se u njemu završava.")
+    st.dataframe(pd.DataFrame({
+        KOLONE_OBRASCA[0]: df[KOLONE_OBRASCA[0]],
+        KOLONE_OBRASCA[1]: df[KOLONE_OBRASCA[1]].map(_tekst_broja),
+    }), hide_index=True)
+    st.download_button(
+        "Preuzmi popunjeni obrazac",
+        data=df.attrs["csv"],
+        file_name=putanja.name,
+        mime="text/csv",
+        on_click="ignore",
+        key="preuzmi_obrazac",
+    )
 
 
 # --- kartica „Prikaz“ ---------------------------------------------------------------
