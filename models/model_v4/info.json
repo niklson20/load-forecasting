@@ -1,0 +1,78 @@
+{
+  "verzija": "model_v4",
+  "opis": "v4 — 2018 — 30.8.2021",
+  "vreme_treninga": "2026-12-12 19:05:02",
+  "trening_od": "2018-01-01",
+  "trening_do": "2021-08-30",
+  "izuzeti_periodi": [
+    [
+      "2020-03-15",
+      "2020-05-31"
+    ]
+  ],
+  "validacija_od": null,
+  "validacija_do": null,
+  "hiperparametri": {
+    "neuroni": [
+      256,
+      128
+    ],
+    "epohe": 18,
+    "batch": 256,
+    "stopa_ucenja": 0.001,
+    "aktivacija": "relu",
+    "funkcija_gubitka": "mape"
+  },
+  "konfiguracija_modela": {
+    "meteo_ulazi": [
+      "temp",
+      "feelslike",
+      "dew",
+      "humidity",
+      "uvindex"
+    ],
+    "polupraznik": true,
+    "dodatni_ulazi": [
+      "temp_sr_24h",
+      "temp_sr_72h",
+      "temp_dan_pre_7d",
+      "razlika_temp_7d",
+      "potrosnja_pre_14d",
+      "prosek_4_sedmice"
+    ]
+  },
+  "ulazi": [
+    "sat_sin",
+    "sat_cos",
+    "dan_sin",
+    "dan_cos",
+    "mesec_sin",
+    "mesec_cos",
+    "vikend",
+    "praznik",
+    "polupraznik",
+    "potrosnja_pre_7d",
+    "temp",
+    "feelslike",
+    "dew",
+    "humidity",
+    "uvindex",
+    "temp_sr_24h",
+    "temp_sr_72h",
+    "temp_dan_pre_7d",
+    "razlika_temp_7d",
+    "potrosnja_pre_14d",
+    "prosek_4_sedmice"
+  ],
+  "zemlja_praznika": "US",
+  "seed": 42,
+  "broj_primera_treninga": 29312,
+  "najbolja_epoha": null,
+  "metrike_validacije": null,
+  "verzije_biblioteka": {
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "scikit-learn": "1.9.1",
+    "holidays": "0.110"
+  }
+}

@@ -9,15 +9,14 @@ venv/
 # Lokalna podešavanja, ako se ikad pojave
 .env
 
-# Lična dokumentacija
-docs/
-
-# Podaci sa predmeta (ne dele se javno)
+# Podaci za trening se ne objavljuju (odluka 65)
 Training/
 
-# Fajlovi koje aplikacija pravi u radnom folderu
+# Fajlovi koje aplikacija pravi u radnom folderu; od modela je u repozitorijumu
+# samo finalni model_v4 (odluka 55)
 data/
-models/
+models/*
+!models/model_v4/
 exports/
 simulacija/
 istrazivanje/radni/

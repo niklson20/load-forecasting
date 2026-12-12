@@ -5,8 +5,9 @@ prvog sata za koji se prave ulazi (1. 6. 2021), a imaju i rupe u potrošnji i u 
 Očekivane vrednosti računaju se ovde, nezavisno od `services/priprema.py`, direktno iz baze
 i definicija iz ugovora (odeljak 8).
 
-Spori testovi rade na kopiji prave baze (`data/potrosnja.db`) i kopiji `models/model_v3` u
-`tmp_path`; preskaču se ako ih nema.
+Spori testovi rade na bazi napravljenoj u `tmp_path` uvozom svih fajlova iz `Training/`, a
+umesto `models/model_v3` koriste mali model sa 15 ulaza istreniran u `tmp_path` (odluka 61);
+preskaču se ako `Training/` ne postoji.
 """
 
 import json
@@ -21,7 +22,7 @@ import pandas as pd
 import pytest
 
 from data_access import repozitorijum
-from services import priprema, prognoza, trening
+from services import priprema, prognoza, trening, uvoz
 from services.konfiguracija import DOZVOLJENI_DODATNI_ULAZI, KONFIGURACIJA_MODELA
 from services.putanje import folder_izvoza, folder_modela, otvori
 from services.tipovi import Hiperparametri, NevazeciZahtev, PrognozaOdbijena
@@ -478,18 +479,20 @@ def test_stara_verzija_ne_cita_istoriju(baza_radnog, radni, monkeypatch):
     assert len(r.prognoza) == 168
 
 
-# --- spori testovi: kopija prave baze i model_v3 ---------------------------------------
+# --- spori testovi: baza iz Training/ i model bez dodatnih ulaza (odluka 61) ---------------
 
 
 @pytest.fixture
 def kopija_baze(tmp_path) -> Path:
-    """Radni folder u `tmp_path` sa kopijom `data/potrosnja.db`."""
-    baza = KOREN / "data" / "potrosnja.db"
-    if not baza.is_file():
-        pytest.skip("Baza data/potrosnja.db ne postoji.")
+    """Radni folder u `tmp_path` sa bazom napravljenom uvozom svih fajlova iz `Training/`,
+    kao baza projekta (odluka 61); test se preskače ako `Training/` ne postoji."""
+    training = KOREN / "Training"
+    if not training.is_dir():
+        pytest.skip("Folder Training/ ne postoji.")
     radni = tmp_path / "radni"
-    (radni / "data").mkdir(parents=True)
-    shutil.copy2(baza, radni / "data" / "potrosnja.db")
+    with closing(otvori(radni)) as conn:
+        uvoz.uvezi_potrosnju(conn, uvoz.fajlovi_potrosnje_iz_foldera(training / "Load Data"))
+        uvoz.uvezi_meteo(conn, sorted((training / "Weather Data").glob("*.csv")))
     return radni
 
 
@@ -526,17 +529,18 @@ def test_spori_bez_curenja_i_odluka_35_na_kopiji_prave_baze(kopija_baze):
 
 @pytest.mark.spori
 def test_spori_model_v3_isti_ulazi_kao_trening(kopija_baze):
-    """model_v3 (bez dodatnih ulaza) posle izmene: 15 ulaza, isto kao skup_za_trening."""
-    v3 = KOREN / "models" / "model_v3"
-    if not v3.is_dir():
-        pytest.skip("models/model_v3 ne postoji.")
-    shutil.copytree(v3, folder_modela(kopija_baze) / "model_v3")
+    """Verzija bez dodatnih ulaza (kao model_v1–model_v3): 15 ulaza, isto kao skup_za_trening.
+
+    Umesto `models/model_v3` mali model sa 15 ulaza (konfiguracija bez `dodatni_ulazi`) se
+    trenira u `tmp_path` (odluka 61)."""
     with closing(otvori(kopija_baze)) as conn:
-        model, skaler, info = ucitaj_verziju(kopija_baze, "model_v3")
+        r = trening.treniraj(conn, kopija_baze, date(2021, 1, 1), date(2021, 8, 23), HP,
+                             konfiguracija=OSNOVNA)
+        model, skaler, info = ucitaj_verziju(kopija_baze, r.verzija)
         assert "dodatni_ulazi" not in info["konfiguracija_modela"]
         X_tr, _ = priprema.skup_za_trening(conn, date(2021, 8, 24), date(2021, 8, 30),
                                            info["konfiguracija_modela"], "US")
         assert X_tr.shape == (168, 15)
-        r = prognoza.pokreni_prognozu(conn, kopija_baze, date(2021, 8, 24), 7, "model_v3")
+        r = prognoza.pokreni_prognozu(conn, kopija_baze, date(2021, 8, 24), 7, r.verzija)
         np.testing.assert_array_equal(r.prognoza["opterecenje"],
                                       trening.predvidi(model, skaler, X_tr).to_numpy())
